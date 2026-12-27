@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="250" viewBox="0 0 1000 250">
+  <rect width="1000" height="250" rx="18" fill="#141d2a"/>
+  <g stroke="#293b50" stroke-width="1">
+    <path d="M600 0v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250m30-250v250"/>
+    <path d="M590 30h410M590 60h410M590 90h410M590 120h410M590 150h410M590 180h410M590 210h410"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="54" y="65" font-size="15" font-weight="700" letter-spacing="3" fill="#91d8c2">COMPUTER VISION ARCADE</text>
+    <text x="48" y="145" font-size="76" font-weight="800" letter-spacing="2" fill="#f0f3f6">HANDPLAY</text>
+    <text x="54" y="190" font-size="21" fill="#a7b7c9">Play beyond touch</text>
+  </g>
+  <g fill="none" stroke="#91d8c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M780 218 727 180 693 147 671 124 654 104"/>
+    <path d="M780 218 718 115 708 74 702 43 698 21"/>
+    <path d="M718 115 765 100 769 63 771 35 773 14"/>
+    <path d="M765 100 808 110 821 78 829 54 835 36"/>
+    <path d="M808 110 852 134 872 104 886 81 895 64"/>
+    <path d="M780 218 852 134"/>
+  </g>
+  <g fill="#e4c28b">
+    <circle cx="780" cy="218" r="5"/><circle cx="654" cy="104" r="5"/>
+    <circle cx="698" cy="21" r="5"/><circle cx="773" cy="14" r="5"/>
+    <circle cx="835" cy="36" r="5"/><circle cx="895" cy="64" r="5"/>
+  </g>
+</svg>
