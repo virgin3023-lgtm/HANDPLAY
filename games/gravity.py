@@ -18,6 +18,7 @@ class Gravity(Game):
         self.delivered = 0
         self.dwell_time = 0
         self.dwell_item = None
+        self.grab_cooldown = 0
         self.total_levels = 15
         self.load_level()
 
@@ -38,6 +39,7 @@ class Gravity(Game):
         self.fixed_walls = self.walls.copy()
         self.dwell_time = 0
         self.dwell_item = None
+        self.grab_cooldown = 0
 
     def event(self, e):
         super().event(e)
@@ -72,6 +74,7 @@ class Gravity(Game):
         if self.over or dt <= 0:
             return
         super().update(dt)
+        self.grab_cooldown = max(0, self.grab_cooldown - dt)
         if self.level >= 10:
             # A moving barrier leaves space above and below for the cores.
             gate_y = int(185 + 65 * math.sin(self.elapsed * (.7 + self.level*.035)))
@@ -80,31 +83,33 @@ class Gravity(Game):
             if self.held is not None:
                 if self.pointer[0] > 810 and self.pointer[1] > 300:
                     self.dwell_time += dt
-                    if self.dwell_time > .45:
+                    if self.dwell_time > .25:
                         self.objects[self.held]["vx"] = 0
                         self.objects[self.held]["vy"] = 0
                         self.held = None
                         self.dwell_time = 0
+                        self.dwell_item = None
+                        self.grab_cooldown = .65
                 else:
                     self.dwell_time = 0
             else:
                 near = [(math.dist(self.pointer, (o["x"],o["y"])), i) for i,o in enumerate(self.objects)]
-                candidate = min(near)[1] if near and min(near)[0] < 85 else None
+                candidate = min(near)[1] if near and min(near)[0] < 110 and not self.grab_cooldown else None
                 self.dwell_time = self.dwell_time + dt if candidate is not None and candidate == self.dwell_item else 0
                 self.dwell_item = candidate
-                if candidate is not None and self.dwell_time >= .4:
+                if candidate is not None and self.dwell_time >= .22:
                     self.held = candidate
                     self.dwell_time = 0
                     self.sound("move")
         for i, o in enumerate(self.objects[:]):
             if self.held == i and self.pointer:
                 ox, oy = o["x"], o["y"]
-                blend = min(1, dt * 13)
+                blend = 1 - math.exp(-dt * 16)
                 o["x"] += (self.pointer[0] - ox) * blend
                 o["y"] += (self.pointer[1] - oy) * blend
                 self.velocity = (max(-600, min(600, (o["x"]-ox)/dt)), max(-600, min(600, (o["y"]-oy)/dt)))
             else:
-                o["vy"] += 125 * dt
+                o["vy"] += (45 if self.relaxed else 125) * dt
                 if self.level >= 7:
                     o["vx"] += math.sin(self.elapsed * (1+self.level*.08)) * (20+self.level*3) * dt
                 o["vx"] *= max(0, 1 - .5*dt)

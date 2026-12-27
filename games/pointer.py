@@ -36,10 +36,10 @@ class Pointer:
         dx = self.target[0] - self.position[0]
         dy = self.target[1] - self.position[1]
         distance = math.hypot(dx, dy)
-        if distance <= 3:
+        if distance <= 5:
             return self.position
         # Follow fast deliberate movement with less filtering.
-        tau = (.025 + .12 * max(0, min(.9, smoothing))) / (1 + distance/180)
-        step = min(distance * (1-math.exp(-max(0, dt)/tau)), 2400 * max(0, dt))
+        tau = (.045 + .13 * max(0, min(.9, smoothing))) / (1 + distance/240)
+        step = min(distance * (1-math.exp(-max(0, dt)/tau)), 1800 * max(0, dt))
         self.position = (self.position[0] + dx*step/distance, self.position[1] + dy*step/distance)
         return self.position

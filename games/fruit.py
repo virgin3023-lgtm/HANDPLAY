@@ -29,6 +29,14 @@ class Fruit(Game):
         self.level = 1
         self.collected = 0
         self.total_levels = 12
+        self.spawn_zones = []
+
+    def spawn_x(self):
+        if not self.spawn_zones:
+            self.spawn_zones = list(range(5))
+            self.rng.shuffle(self.spawn_zones)
+        zone = self.spawn_zones.pop()
+        return self.rng.uniform(100 + zone * (W-200)/5, 100 + (zone+1) * (W-200)/5)
 
     @property
     def goal(self):
@@ -101,8 +109,8 @@ class Fruit(Game):
         self.spawn -= dt
         if self.spawn <= 0:
             for _ in range(self.rng.choice((1, 1, 2, min(3, 1+self.level//4)))):
-                x = self.rng.uniform(140, W-140)
-                self.items.append(dict(x=x, y=H+30, vx=(W/2-x)*.35 + self.rng.uniform(-35, 35),
+                x = self.spawn_x()
+                self.items.append(dict(x=x, y=H+30, vx=self.rng.uniform(-24, 24),
                     vy=self.rng.uniform(-525, -465) - min(45, self.level*3),
                     r=self.rng.randint(36, 46) if self.relaxed else self.rng.randint(29, 39),
                     bad=self.rng.random() < min(.24, .06+self.level*.015), color=self.rng.choice((MINT, GOLD, PINK, BLUE))))
