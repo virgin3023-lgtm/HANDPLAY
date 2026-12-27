@@ -88,8 +88,10 @@ class Window(QMainWindow):
         sl.addWidget(label("PLAY BEYOND TOUCH", "eyebrow"))
         sl.addSpacing(22)
         self.nav = {}
-        for title in ("Home", "Games", "Показ", "Tutorial", "Statistics", "Settings"):
-            b = button(title, lambda checked=False, t=title: self.navigate(t))
+        names = {"Home": "Главная", "Games": "Игры", "Показ": "Показ",
+                 "Tutorial": "Обучение", "Statistics": "Статистика", "Settings": "Настройки"}
+        for title, caption in names.items():
+            b = button(caption, lambda checked=False, t=title: self.navigate(t))
             b.setObjectName("nav")
             b.setCheckable(True)
             self.nav[title] = b
@@ -126,7 +128,10 @@ class Window(QMainWindow):
         self.hand_navigation = HandNavigation(self)
         if self.settings["fullscreen"]:
             self.showFullScreen()
-        self.start_lesson()
+        if self.settings["tutorial_done"]:
+            self.navigate("Home")
+        else:
+            self.start_lesson()
 
     def clear(self, page, nav=None):
         if hasattr(self, "hand_navigation"):
@@ -440,7 +445,8 @@ class Window(QMainWindow):
             self.sessions.game.recognition_errors += self.engine.rejections - before
         for event in events:
             self.hand_navigation.event(event)
-            if self.page == "Game" and self.sessions.game:
+            if (self.page == "Game" and self.sessions.game
+                    and event.hand == self.sessions.game.pointer_hand):
                 self.sessions.game.event(event)
             if self.page == "Lesson" and self.lesson:
                 self.lesson.event(event)
@@ -518,7 +524,19 @@ class Window(QMainWindow):
         elif self.resume_since is None:
             self.resume_since = now
         playing = visible and now - self.resume_since >= .35
+        was_paused = self.canvas.paused
+        previous_message = self.canvas.pause_message
         self.canvas.paused = not playing and not self.sessions.game.over
+        if self.mapper.collecting and not self.demo:
+            self.canvas.pause_message = "Калибровка · Удерживайте ладонь спокойно перед камерой"
+        elif not self.camera_active and not self.demo:
+            self.canvas.pause_message = "Пауза · Включите камеру слева"
+        elif visible:
+            self.canvas.pause_message = "Подготовка · Удерживайте ладонь в кадре"
+        else:
+            self.canvas.pause_message = "Пауза · Покажите кисть камере"
+        if was_paused != self.canvas.paused or previous_message != self.canvas.pause_message:
+            self.canvas.update()
         if self.canvas.paused and self.render_paused:
             return
         self.render_paused = self.canvas.paused

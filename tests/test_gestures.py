@@ -41,6 +41,14 @@ def test_filter_and_jump_rejection():
     assert engine.rejections == 1
 
 
+def test_smoothing_applies_to_ordinary_motion():
+    engine = GestureEngine(smoothing=.7)
+    engine.process(frame(1, .4))
+    engine.process(frame(1 + 1/30, .5))
+    assert .4 < engine.tracks["Right"].x < .5
+    assert engine.rejections == 0
+
+
 def test_multiple_hands_independent():
     a = frame(1).hands[0]
     b = Hand("Left", a.points, .9)

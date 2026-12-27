@@ -58,6 +58,16 @@ class Gravity(Game):
                 self.objects[self.held]["vx"], self.objects[self.held]["vy"] = self.velocity
             self.held = None
 
+    def tracking_lost(self):
+        # A dropped detection must never throw a core across the board.
+        if self.held is not None and self.held < len(self.objects):
+            self.objects[self.held]["vx"] = 0
+            self.objects[self.held]["vy"] = 0
+        self.held = None
+        self.pinch = False
+        self.dwell_time = 0
+        self.dwell_item = None
+
     def update(self, dt):
         if self.over or dt <= 0:
             return

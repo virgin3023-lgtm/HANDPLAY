@@ -65,9 +65,12 @@ class GestureEngine:
                     length = hypot(dx, dy)
                     if length > max(.22, 5 * dt):
                         self.rejections += 1
-                    limit = max(0.035, 2.8 * dt)
-                    scale = min(1.0, limit / length) if length else 1.0
-                    alpha = 1 - self.smoothing
+                        limit = max(0.035, 2.8 * dt)
+                        scale = min(1.0, limit / length) if length else 1.0
+                    else:
+                        scale = 1.0
+                    # Preserve the configured response across different camera rates.
+                    alpha = 1 - self.smoothing ** (dt * 30)
                     track.x += dx * scale * alpha
                     track.y += dy * scale * alpha
             track.last_seen = t

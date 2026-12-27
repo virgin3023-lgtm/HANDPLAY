@@ -10,7 +10,7 @@ def hand(x, name):
 def test_brief_loss_and_handedness_flip():
     tracker = HandStabilizer()
     first = tracker.update([hand(.4, "Left")], 1)[0]
-    assert tracker.update([], 1.1)[0].identity == first.identity
+    assert not tracker.update([], 1.1)
     assert tracker.update([hand(.43, "Right")], 1.15)[0].identity == first.identity
     assert not tracker.update([], 1.6)
 

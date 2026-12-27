@@ -8,9 +8,8 @@ def palm(hand):
 
 
 class HandStabilizer:
-    """Keep identities across handedness flips and bridge short detection gaps."""
-    def __init__(self, hold=.35):
-        self.hold = hold
+    """Keep identities across handedness flips without emitting stale hands."""
+    def __init__(self):
         self.tracks = {}
         self.next_id = 0
 
@@ -33,7 +32,4 @@ class HandStabilizer:
             stable = Hand(key, hand.points, hand.confidence)
             self.tracks[key] = (stable, now)
             output.append(stable)
-        for key, (hand, seen) in self.tracks.items():
-            if key not in {h.identity for h in output} and now-seen <= self.hold:
-                output.append(hand)
         return tuple(sorted(output, key=lambda h: h.identity))

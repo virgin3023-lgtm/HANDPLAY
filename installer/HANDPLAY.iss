@@ -1,5 +1,5 @@
 #define AppName "HANDPLAY"
-#define AppVersion "1.4.0"
+#define AppVersion "1.5.0"
 
 [Setup]
 AppId={{AA9C61F0-CE22-4807-9158-6B7F3884A431}

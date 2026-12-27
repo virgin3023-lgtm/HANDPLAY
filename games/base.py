@@ -83,10 +83,19 @@ class Game:
     def frame(self, frame):
         self.pointer_reset = True
         if not frame.hands:
+            # Brief dropouts should not teleport the cursor on reacquisition.
+            if self.pointer_time is not None and 0 <= frame.timestamp - self.pointer_time <= .14:
+                self.cursor.target = self.cursor.position
+                return
+            if self.pointer_hand is not None:
+                self.tracking_lost()
             self.pointer = self.pointer_hand = self.pointer_time = None
             self.cursor = Pointer()
             return
-        hand = frame.hands[0]
+        # Keep the active hand until it disappears, even if detection order changes.
+        hand = next((h for h in frame.hands if h.identity == self.pointer_hand), frame.hands[0])
+        if self.pointer_hand is not None and hand.identity != self.pointer_hand:
+            self.tracking_lost()
         # A smaller control area lets the player reach screen edges comfortably.
         x, y = palm_position(hand)
         nx, ny = self.map_point(x, y)
@@ -96,6 +105,9 @@ class Game:
         self.pointer = self.cursor.position
         self.pointer_hand = hand.identity
         self.pointer_time = frame.timestamp
+
+    def tracking_lost(self):
+        """Release game-specific interactions when the active hand disappears."""
 
     def event(self, event):
         if self.over:

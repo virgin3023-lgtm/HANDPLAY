@@ -32,6 +32,7 @@ class Canvas(QWidget):
         super().__init__()
         self.image = QImage()
         self.paused = False
+        self.pause_message = "Пауза · Покажите кисть камере"
         self.setMinimumSize(400, 225)
 
     def set_image(self, image):
@@ -48,7 +49,7 @@ class Canvas(QWidget):
             if self.paused:
                 p.fillRect(rect, QColor(15, 20, 28, 155))
                 p.setPen(QColor("#ffffff"))
-                p.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Пауза · Покажите кисть камере")
+                p.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.pause_message)
         p.end()
 
 

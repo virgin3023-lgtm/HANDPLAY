@@ -89,6 +89,8 @@ class Fruit(Game):
                     self.items.remove(item)
                     self.dwell.pop(key, None)
                     if item["bad"]:
+                        self.errors += 1
+                        self.combo = 0
                         self.score = max(0, self.score-50)
                     else:
                         self.score += 10
