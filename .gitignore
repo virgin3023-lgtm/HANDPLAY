@@ -1,0 +1,14 @@
+.venv/
+.venv-clean/
+.testdata/
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.spec
+*.sqlite3*
+installer-tools/
+installer-output/
+*.log
+.idea/
+.vscode/

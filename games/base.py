@@ -1,0 +1,125 @@
+import math
+from functools import lru_cache
+import pygame as pg
+
+from core.events import Kind
+from games.pointer import Pointer
+from vision.control_space import screen_point
+from vision.hand_position import palm_position
+
+W, H = 960, 540
+BG = (25, 29, 34)
+INK = (231, 235, 239)
+MUTED = (151, 161, 173)
+MINT = (139, 192, 169)
+BLUE = (130, 164, 202)
+PINK = (205, 120, 122)
+GOLD = (215, 176, 115)
+
+
+@lru_cache(maxsize=24)
+def game_font(size):
+    return pg.font.Font(None, size)
+
+
+@lru_cache(maxsize=256)
+def text_image(text, size, color):
+    return game_font(size).render(text, True, color)
+
+
+def label(surface, text, pos, size=22, color=INK):
+    surface.blit(text_image(str(text), size, color), pos)
+
+
+@lru_cache(maxsize=4)
+def grid_background(step):
+    surface = pg.Surface((W, H))
+    surface.fill(BG)
+    for x in range(0, W, step):
+        pg.draw.line(surface, (23, 35, 52), (x, 42), (x, H))
+    for y in range(42, H, step):
+        pg.draw.line(surface, (23, 35, 52), (0, y), (W, y))
+    return surface
+
+
+@lru_cache(maxsize=32)
+def glow_sprite(color, radius):
+    radius = max(2, int(radius))
+    sprite = pg.Surface((radius*2+2, radius*2+2), pg.SRCALPHA)
+    center = (radius+1, radius+1)
+    for r in range(radius, 0, -4):
+        intensity = 0.12 + 0.65 * (1 - r / radius)
+        c = tuple(int(v * intensity) for v in color)
+        pg.draw.circle(sprite, c, center, r)
+    pg.draw.circle(sprite, color, center, max(2, radius // 4))
+    return sprite
+
+
+def glow(surface, color, center, radius):
+    sprite = glow_sprite(color, int(radius))
+    surface.blit(sprite, sprite.get_rect(center=center))
+
+
+class Game:
+    name = ""
+
+    def __init__(self, sound=lambda _: None):
+        self.sound = sound
+        self.score = 0
+        self.elapsed = 0.0
+        self.gestures = 0
+        self.errors = 0
+        self.recognition_errors = 0
+        self.over = False
+        self.pointer = None
+        self.pointer_smoothing = .35
+        self.pointer_hand = None
+        self.pointer_time = None
+        self.pointer_reset = True
+        self.cursor = Pointer()
+        self.relaxed = False
+        self.map_point = screen_point
+
+    def frame(self, frame):
+        self.pointer_reset = True
+        if not frame.hands:
+            self.pointer = self.pointer_hand = self.pointer_time = None
+            self.cursor = Pointer()
+            return
+        hand = frame.hands[0]
+        # A smaller control area lets the player reach screen edges comfortably.
+        x, y = palm_position(hand)
+        nx, ny = self.map_point(x, y)
+        raw = (nx * W, ny * H)
+        self.cursor.observe(raw, hand.identity, frame.timestamp)
+        self.pointer_reset = self.cursor.reset
+        self.pointer = self.cursor.position
+        self.pointer_hand = hand.identity
+        self.pointer_time = frame.timestamp
+
+    def event(self, event):
+        if self.over:
+            return
+        if event.kind not in (Kind.HAND_DETECTED, Kind.HAND_LOST):
+            self.gestures += 1
+
+    def update(self, dt):
+        if not self.over:
+            self.elapsed += dt
+            self.pointer = self.cursor.advance(dt, self.pointer_smoothing)
+
+    def draw(self, surface):
+        surface.fill(BG)
+
+    def hud(self, surface, extra=""):
+        pg.draw.rect(surface, (20, 29, 48), (0, 0, W, 42))
+        label(surface, f"SCORE  {self.score}", (18, 11), 24, MINT)
+        label(surface, extra, (W - 220, 11), 22, MUTED)
+
+    def finish_draw(self, surface):
+        if self.over:
+            shade = pg.Surface((W, H), pg.SRCALPHA)
+            shade.fill((8, 12, 24, 195))
+            surface.blit(shade, (0, 0))
+            label(surface, "SESSION COMPLETE", (330, 220), 44, MINT)
+            label(surface, f"Score: {self.score}  |  Use Restart or return to Games", (270, 275), 25)

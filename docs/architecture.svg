@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="160" viewBox="0 0 920 160">
+  <rect width="920" height="160" rx="18" fill="#141d2a"/>
+  <g fill="#23364a" stroke="#42637a" stroke-width="1.5">
+    <rect x="20" y="35" width="180" height="90" rx="12"/>
+    <rect x="250" y="35" width="190" height="90" rx="12"/>
+    <rect x="490" y="35" width="180" height="90" rx="12"/>
+    <rect x="720" y="35" width="180" height="90" rx="12"/>
+  </g>
+  <g fill="none" stroke="#91d8c2" stroke-width="2.5">
+    <path d="M200 80h50m-9-6 9 6-9 6"/>
+    <path d="M440 80h50m-9-6 9 6-9 6"/>
+    <path d="M670 80h50m-9-6 9 6-9 6"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#eef3f6" font-size="18" font-weight="600">
+    <text x="110" y="75">Webcam</text><text x="345" y="75">MediaPipe</text>
+    <text x="580" y="75">Gesture engine</text><text x="810" y="75">Games / UI</text>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif" text-anchor="middle" fill="#91d8c2" font-size="13">
+    <text x="110" y="98">OpenCV</text><text x="345" y="98">21 landmarks</text>
+    <text x="580" y="98">Filtering &amp; events</text><text x="810" y="98">Pygame / Qt</text>
+  </g>
+</svg>
