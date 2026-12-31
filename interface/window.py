@@ -220,18 +220,18 @@ class Window(QMainWindow):
             self.cards(lay)
             lay.addStretch()
         elif page == "Показ":
-            lay = self.content("Режим презентации", "HANDPLAY / SHOWCASE")
+            lay = self.content("Демо режим", "HANDPLAY · БЕЗ КАМЕРЫ")
             card = panel()
             c = column(card, 22, 14)
-            c.addWidget(label("Две игры · автоматический показ", "heading"))
-            c.addWidget(label("Приложение последовательно запускает игры с программно созданными координатами ладони. Камера не требуется. Для живого управления выберите Games.", "muted", True))
-            c.addWidget(button("Начать показ", self.start_demo, True))
+            c.addWidget(label("Покажите, как устроена аркада", "heading"))
+            c.addWidget(label("HANDPLAY запустит игры по очереди с автоматическим управлением. Камера и настройка жестов не нужны.", "muted", True))
+            c.addWidget(button("Запустить демо", self.start_demo, True))
             lay.addWidget(card)
             lay.addStretch()
         elif page == "Tutorial":
-            lay = self.content("Tutorial", "HANDPLAY / TRAINING")
-            lay.addWidget(label("Практика с проверкой жестов в реальном времени.", "muted"))
-            lay.addWidget(button("Общее обучение", lambda: self.start_lesson(), True))
+            lay = self.content("Обучение", "ПОПРОБУЙ УПРАВЛЕНИЕ")
+            lay.addWidget(label("Короткие уроки помогут привыкнуть к движениям и жестам.", "muted"))
+            lay.addWidget(button("Основы управления", lambda: self.start_lesson(), True))
             for name in GAMES:
                 lay.addWidget(button(name + " · Обучение", lambda checked=False, n=name: self.start_lesson(n)))
             lay.addStretch()
@@ -259,7 +259,7 @@ class Window(QMainWindow):
         lay.addWidget(grid)
 
     def statistics(self):
-        lay = self.content("Statistics", "HANDPLAY / RECORDS")
+        lay = self.content("Твои результаты", "ИСТОРИЯ И РЕКОРДЫ")
         totals, best, records, tutorials = self.store.stats()
         summary = panel()
         s = column(summary, 18)
@@ -279,7 +279,7 @@ class Window(QMainWindow):
         lay.addStretch()
 
     def settings_page(self):
-        lay = self.content("Settings", "HANDPLAY / PREFERENCES")
+        lay = self.content("Настройки", "КАМЕРА И УПРАВЛЕНИЕ")
         card = panel()
         c = column(card, 20, 12)
         controls = {}
