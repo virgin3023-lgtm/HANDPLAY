@@ -25,8 +25,8 @@ from interface.showcase_art import ShowcaseArt
 
 
 DESCRIPTIONS = {
-    "FRUIT SLASH": "Пересекайте летящие цели пальцем, собирайте комбо и избегайте опасных сфер.",
-    "GRAVITY LAB": "Захватывайте энергетические ядра и переносите их в приёмную зону.",
+    "FRUIT SLASH": "Режь фрукты, собирай комбо и уворачивайся от ловушек.",
+    "GRAVITY LAB": "Переноси энергетические ядра через поле препятствий.",
 }
 
 
@@ -195,23 +195,24 @@ class Window(QMainWindow):
         if page == "Home":
             lay = self.content("HANDPLAY", "АРКАДА С УПРАВЛЕНИЕМ ЛАДОНЬЮ")
             hero = panel()
-            h = row(hero, 20)
+            h = row(hero, 30)
             h.setContentsMargins(26,24,22,24)
             text = row()
             left = QVBoxLayout()
             left.setSpacing(10)
-            left.addWidget(label("КАМЕРА · ЖЕСТЫ · АРКАДА", "eyebrow"))
-            left.addWidget(label("Играй движением.", "title"))
-            left.addWidget(label("Две игры, веб-камера и только твоя рука. Выбери игру и начинай.", "muted", True))
-            left.addWidget(button("ВЫБРАТЬ ИГРУ   →", lambda: self.navigate("Games"), True))
-            left.addWidget(button("Посмотреть автоматическую демонстрацию", self.start_demo))
+            left.addWidget(label("HANDPLAY · ИГРОВАЯ КОМНАТА", "eyebrow"))
+            left.addWidget(label("Твой ход.", "title"))
+            left.addWidget(label("Играй руками. Без контроллеров и клавиатуры. Просто выбери режим и покажи ладонь камере.", "muted", True))
+            left.addSpacing(8)
+            left.addWidget(button("ОТКРЫТЬ КАТАЛОГ  →", lambda: self.navigate("Games"), True))
+            left.addWidget(button("Смотреть демо", self.start_demo))
             h.addLayout(left, 1)
             illustration = ShowcaseArt()
             illustration.setMinimumSize(180, 170)
             illustration.setMaximumWidth(360)
             h.addWidget(illustration, 1)
             lay.addWidget(hero)
-            lay.addWidget(label("ТВОИ ИГРЫ", "eyebrow"))
+            lay.addWidget(label("ПОПРОБУЙ СЕЙЧАС", "eyebrow"))
             self.cards(lay)
             lay.addStretch()
         elif page == "Games":
@@ -249,12 +250,12 @@ class Window(QMainWindow):
             art.setMinimumHeight(145)
             art.setMaximumHeight(190)
             c.addWidget(art)
-            c.addWidget(label(f"АРКАДА 0{i+1}", "eyebrow"))
+            c.addWidget(label(f"ИГРА  0{i+1}   /   0{i+len(GAMES)}", "eyebrow"))
             c.addWidget(label(name, "heading"))
             c.addWidget(label(DESCRIPTIONS[name], "muted", True))
             c.addStretch()
-            c.addWidget(button("▶  Играть", lambda checked=False, n=name: self.start_game(n), True))
-            c.addWidget(button("Обучение", lambda checked=False, n=name: self.start_lesson(n)))
+            c.addWidget(button("Начать игру  →", lambda checked=False, n=name: self.start_game(n), True))
+            c.addWidget(button("Как играть", lambda checked=False, n=name: self.start_lesson(n)))
             grid.add_card(card)
         lay.addWidget(grid)
 
