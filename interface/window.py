@@ -67,6 +67,20 @@ class Window(QMainWindow):
         self.last_hand = 0
         self.resume_since = None
         self.render_paused = False
+
+    def render_game_frame(self):
+        if not self.sessions.game or not hasattr(self, "canvas"):
+            return
+        from games.base import W, H
+        surface = getattr(self, "surface", None)
+        if surface is None:
+            surface = self.surface = pg.Surface((W, H), depth=32)
+        self.sessions.game.draw(surface)
+        buffer = surface.get_buffer()
+        view = memoryview(buffer)
+        image = QImage(view, W, H, surface.get_pitch(), QImage.Format.Format_RGB32).copy()
+        del view, buffer
+        self.canvas.set_image(image)
         self.mapper = ControlMapper()
         self.mapper.radius = tuple(r / self.settings["sensitivity"] for r in (.24,.20))
         self.demo = None
@@ -528,6 +542,7 @@ class Window(QMainWindow):
         self.last_hand = 0
         self.resume_since = None
         self.render_paused = False
+        self.render_game_frame()
 
     def tick(self):
         now = time.monotonic()
@@ -571,17 +586,7 @@ class Window(QMainWindow):
             self.fps_started, self.fps_frames = now, 0
         if playing:
             self.sessions.tick(dt)
-        from games.base import W, H
-        surface = getattr(self, "surface", None)
-        if surface is None:
-            surface = self.surface = pg.Surface((W, H), depth=32)
-        self.sessions.game.draw(surface)
-        # Windows RGB32 matches the native 32-bit Pygame surface.
-        buffer = surface.get_buffer()
-        view = memoryview(buffer)
-        image = QImage(view, W, H, surface.get_pitch(), QImage.Format.Format_RGB32).copy()
-        del view, buffer
-        self.canvas.set_image(image)
+        self.render_game_frame()
 
     def start_lesson(self, game=None):
         self.clear("Lesson", "Tutorial")

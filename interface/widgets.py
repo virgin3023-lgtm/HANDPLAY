@@ -41,7 +41,7 @@ class Canvas(QWidget):
 
     def paintEvent(self, _):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor("#0b1220"))
+        p.fillRect(self.rect(), QColor("#10131c"))
         if not self.image.isNull():
             size = self.image.size().scaled(self.size(), Qt.AspectRatioMode.KeepAspectRatio)
             rect = QRectF((self.width()-size.width())/2, (self.height()-size.height())/2, size.width(), size.height())
@@ -50,6 +50,11 @@ class Canvas(QWidget):
                 p.fillRect(rect, QColor(15, 20, 28, 155))
                 p.setPen(QColor("#ffffff"))
                 p.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, self.pause_message)
+        else:
+            p.setPen(QColor("#5ed7d0"))
+            p.drawText(self.rect().adjusted(24, 24, -24, -24),
+                       Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
+                       "Игровое поле загружается…")
         p.end()
 
 

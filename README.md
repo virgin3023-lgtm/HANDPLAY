@@ -17,7 +17,7 @@
 
 ## English
 
-HANDPLAY turns hand movements into arcade controls using a standard webcam. Track your palm, calibrate your reach and play two gesture-controlled games.
+HANDPLAY turns hand movements into arcade controls using a standard webcam. Calibrate your reach, follow your index finger in Fruit Slash, or guide energy cores in Gravity Lab.
 
 ### Arcade
 
@@ -26,14 +26,16 @@ HANDPLAY turns hand movements into arcade controls using a standard webcam. Trac
 | **Fruit Slash** | Slice fruit, avoid hazards and progress through 12 levels. |
 | **Gravity Lab** | Guide energy cores through obstacles across 15 levels. |
 
-Two control modes, calibration and an automatic demo help you explore the experience.
+The pointer filters small tracking jitters and predicts a short distance ahead during a deliberate movement. The automatic demo runs without a camera.
 
 ### Quick install · No Python required
 
-1. Get **HANDPLAY-Setup.exe** from the project owner or the repository's Releases page when a release is available.
-2. Open the installer on Windows x64 and follow the setup wizard.
-3. Launch HANDPLAY from the Start menu and allow camera access.
-4. Hold your palm steady during calibration, then choose a game.
+1. Download [HANDPLAY-Setup.exe](https://github.com/virgin3023-lgtm/HANDPLAY/releases/download/v1.13.0/HANDPLAY-Setup.exe) from the latest release.
+2. Open the installer on Windows x64 and follow the setup wizard. Python is not needed.
+3. Launch HANDPLAY from the Start menu. Choose a game from **Games** or the cards on **Overview**.
+4. Allow camera access and calibrate your hand if prompted.
+
+In **Fruit Slash**, point with your index fingertip and swipe through fruit. Avoid red hazards. In **Gravity Lab**, move your palm to guide a core; pinch to grab and open your hand to release. Choose **Demo** to watch the games without a camera.
 
 Use the automatic demo to preview the arcade without a camera. The installer includes the application runtime.
 
@@ -41,7 +43,7 @@ Use the automatic demo to preview the arcade without a camera. The installer inc
 
 ![Hand tracking pipeline](docs/architecture.svg)
 
-OpenCV captures camera frames. MediaPipe estimates hand landmarks. HANDPLAY smooths the tracked position and maps gestures to game actions.
+OpenCV captures camera frames. MediaPipe estimates hand landmarks. HANDPLAY smooths the pointer, predicts its near-term motion and maps hand position and gestures to game actions.
 
 <details>
 <summary>Run from source and build</summary>
@@ -76,7 +78,7 @@ To build the installer, install Inno Setup 6 and set the compiler path in `build
 
 ## Русский
 
-HANDPLAY превращает движения руки в управление игровой аркадой с помощью обычной веб-камеры. Откалибруйте ладонь и попробуйте две игры с жестовым управлением.
+HANDPLAY превращает движения руки в управление игровой аркадой с помощью обычной веб-камеры. В Fruit Slash прицел следует за указательным пальцем, а в Gravity Lab ладонь перемещает энергетические ядра.
 
 ### Аркада
 
@@ -85,20 +87,22 @@ HANDPLAY превращает движения руки в управление 
 | **Fruit Slash** | Разрезайте фрукты, избегайте опасных целей и пройдите 12 уровней. |
 | **Gravity Lab** | Проводите энергетические ядра через препятствия на 15 уровнях. |
 
-Два режима управления, калибровка и автоматическое демо помогают освоиться.
+Указатель сглаживает мелкую дрожь и немного предсказывает движение. Автоматическое демо запускается без камеры.
 
 ### Быстрая установка · Python не нужен
 
-1. Получите **HANDPLAY-Setup.exe** у автора проекта или на странице Releases, когда там появится релиз.
-2. Откройте установщик на Windows x64 и пройдите мастер установки.
-3. Запустите HANDPLAY через меню «Пуск» и разрешите доступ к камере.
-4. Удерживайте ладонь спокойно при калибровке, затем выберите игру.
+1. Скачайте [HANDPLAY-Setup.exe](https://github.com/virgin3023-lgtm/HANDPLAY/releases/download/v1.13.0/HANDPLAY-Setup.exe) из последнего релиза.
+2. Запустите установщик на Windows x64 и пройдите мастер установки. Python устанавливать не нужно.
+3. Откройте HANDPLAY через меню «Пуск». Выберите игру во вкладке **Игры** или на карточках в **Обзоре**.
+4. Разрешите доступ к камере и откалибруйте руку, если приложение попросит.
+
+В **Fruit Slash** укажи на фрукт кончиком указательного пальца и проведи пальцем сквозь него. Красных ловушек избегай. В **Gravity Lab** перемещай ядро ладонью; щипок захватывает его, раскрытая ладонь отпускает. Вкладка **Демо** показывает игры без камеры.
 
 Автоматическое демо можно посмотреть без камеры. Установщик содержит среду для запуска приложения.
 
 ### Как это работает
 
-OpenCV получает кадры камеры. MediaPipe определяет ключевые точки руки. HANDPLAY сглаживает положение и преобразует жесты в игровые действия.
+OpenCV получает кадры камеры. MediaPipe определяет ключевые точки руки. HANDPLAY сглаживает прицел, предсказывает ближайшее движение и преобразует положение руки и жесты в игровые действия.
 
 <details>
 <summary>Запуск из исходников и сборка</summary>
