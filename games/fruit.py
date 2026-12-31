@@ -141,21 +141,21 @@ class Fruit(Game):
         for a, b, age in live_trail:
             age_ratio = max(0.0, min(1.0, 1 - (self.elapsed - age)/.16))
             width = max(2, int(13 * age_ratio))
-            pg.draw.line(s, (45, 70, 38), a, b, width + 8)
-            pg.draw.line(s, (135, 183, 70), a, b, width + 2)
-            pg.draw.line(s, (227, 247, 179), a, b, max(2, width // 3))
+            pg.draw.line(s, (25, 40, 58), a, b, width + 8)
+            pg.draw.line(s, (71, 161, 168), a, b, width + 2)
+            pg.draw.line(s, (223, 255, 253), a, b, max(2, width // 3))
         self.trail = [(a, b, age) for a, b, age in self.trail if self.elapsed - age < .16][-12:]
         for x, y, _, _, life, color in self.particles:
             pg.draw.circle(s, color, (int(x), int(y)), max(2, int(life*10)))
         if self.pointer:
             pos = tuple(map(int, self.pointer))
-            pg.draw.circle(s, (29, 42, 25), pos, 16, 5)
-            pg.draw.circle(s, (210, 237, 150), pos, 11, 3)
-            pg.draw.circle(s, (248, 255, 224), pos, 4)
-            pg.draw.line(s, (248, 255, 224), (pos[0]-19,pos[1]), (pos[0]-13,pos[1]), 2)
-            pg.draw.line(s, (248, 255, 224), (pos[0]+13,pos[1]), (pos[0]+19,pos[1]), 2)
-            pg.draw.line(s, (248, 255, 224), (pos[0],pos[1]-19), (pos[0],pos[1]-13), 2)
-            pg.draw.line(s, (248, 255, 224), (pos[0],pos[1]+13), (pos[0],pos[1]+19), 2)
+            pg.draw.circle(s, (25, 40, 58), pos, 16, 5)
+            pg.draw.circle(s, (94, 215, 208), pos, 11, 3)
+            pg.draw.circle(s, (242, 255, 255), pos, 4)
+            pg.draw.line(s, (242, 255, 255), (pos[0]-19,pos[1]), (pos[0]-13,pos[1]), 2)
+            pg.draw.line(s, (242, 255, 255), (pos[0]+13,pos[1]), (pos[0]+19,pos[1]), 2)
+            pg.draw.line(s, (242, 255, 255), (pos[0],pos[1]-19), (pos[0],pos[1]-13), 2)
+            pg.draw.line(s, (242, 255, 255), (pos[0],pos[1]+13), (pos[0],pos[1]+19), 2)
         self.hud(s, f"LEVEL {self.level}/{self.total_levels}   {self.collected}/{self.goal}")
         if self.combo > 1:
             label(s, f"COMBO x{self.combo}", (W//2-65, 12), 22, GOLD)

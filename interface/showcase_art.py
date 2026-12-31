@@ -15,8 +15,8 @@ class ShowcaseArt(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.scale(self.width()/360, self.height()/180)
-        p.fillRect(QRectF(0,0,360,180), QColor("#111814"))
-        p.setPen(pen("#202c24"))
+        p.fillRect(QRectF(0,0,360,180), QColor("#121725"))
+        p.setPen(pen("#252d40"))
         for x in range(0,360,24):
             p.drawLine(x,0,x,180)
         for y in range(0,180,24):
@@ -29,25 +29,25 @@ class ShowcaseArt(QWidget):
                    (208,92),(221,69),(229,52),(235,40)]
             for chain in ((0,1,2,3,4),(0,5,6,7,8),(5,9,10,11,12),
                           (9,13,14,15,16),(13,17,18,19,20),(0,17)):
-                p.setPen(pen("#a5c85a", 2))
+                p.setPen(pen("#5ed7d0", 2))
                 for a,b in zip(chain,chain[1:]):
                     p.drawLine(QPointF(*pts[a]), QPointF(*pts[b]))
-            p.setBrush(QColor("#d8bd83"))
+            p.setBrush(QColor("#ffb56b"))
             p.setPen(Qt.PenStyle.NoPen)
             for x,y in pts:
                 p.drawEllipse(QPointF(x,y),3,3)
         elif self.mode == "FRUIT SLASH":
-            for x,y,r,c in ((116,105,24,"#e7b45f"),(184,67,20,"#a5c85a"),(247,116,26,"#e06c5e")):
+            for x,y,r,c in ((116,105,24,"#ffb56b"),(184,67,20,"#5ed7d0"),(247,116,26,"#ff765e")):
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(QColor(c))
                 p.drawEllipse(QPointF(x,y),r,r)
-            p.setPen(pen("#e9eee7",3))
+            p.setPen(pen("#f4f4f6",3))
             p.drawLine(75,145,280,35)
         else:
             p.setBrush(Qt.BrushStyle.NoBrush)
             for r in (20,38,58,77):
-                p.setPen(pen("#a5c85a",2))
+                p.setPen(pen("#5ed7d0",2))
                 p.drawEllipse(QPointF(180,90),r,r*.75)
-            p.setBrush(QColor("#e7b45f"))
+            p.setBrush(QColor("#ffb56b"))
             p.drawEllipse(QPointF(180,90),12,12)
         p.end()

@@ -8,13 +8,13 @@ from vision.control_space import screen_point
 from vision.hand_position import palm_position
 
 W, H = 960, 540
-BG = (15, 20, 17)
-INK = (239, 242, 235)
-MUTED = (155, 167, 157)
-MINT = (165, 200, 90)
-BLUE = (117, 165, 177)
-PINK = (229, 104, 88)
-GOLD = (233, 183, 91)
+BG = (16, 19, 28)
+INK = (240, 241, 245)
+MUTED = (169, 175, 192)
+MINT = (94, 215, 208)
+BLUE = (126, 151, 218)
+PINK = (255, 118, 94)
+GOLD = (255, 181, 107)
 
 
 @lru_cache(maxsize=24)
@@ -36,9 +36,9 @@ def grid_background(step):
     surface = pg.Surface((W, H))
     surface.fill(BG)
     for x in range(0, W, step):
-        pg.draw.line(surface, (25, 34, 28), (x, 42), (x, H))
+        pg.draw.line(surface, (30, 37, 54), (x, 44), (x, H))
     for y in range(42, H, step):
-        pg.draw.line(surface, (25, 34, 28), (0, y), (W, y))
+        pg.draw.line(surface, (30, 37, 54), (0, y), (W, y))
     return surface
 
 
@@ -128,8 +128,8 @@ class Game:
         surface.fill(BG)
 
     def hud(self, surface, extra=""):
-        pg.draw.rect(surface, (23, 30, 25), (0, 0, W, 44))
-        pg.draw.line(surface, (45, 59, 45), (0, 43), (W, 43), 1)
+        pg.draw.rect(surface, (23, 27, 40), (0, 0, W, 44))
+        pg.draw.line(surface, (50, 56, 76), (0, 43), (W, 43), 1)
         label(surface, f"SCORE  {self.score}", (18, 11), 24, MINT)
         label(surface, extra, (W - 220, 11), 22, MUTED)
 
