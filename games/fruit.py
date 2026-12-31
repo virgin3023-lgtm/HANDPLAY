@@ -30,6 +30,11 @@ class Fruit(Game):
         self.collected = 0
         self.total_levels = 12
         self.spawn_zones = []
+        self.cut_count = 0
+
+    def control_position(self, hand):
+        # Fruit Slash follows the index fingertip so the player slices with a point.
+        return hand.points[8][0], hand.points[8][1]
 
     def spawn_x(self):
         if not self.spawn_zones:
@@ -59,7 +64,7 @@ class Fruit(Game):
             self.trail.clear()
 
     def cut(self, a, p, dt):
-        if not a or not p or dt <= 0 or math.dist(a, p) / dt <= 75:
+        if not a or not p or dt <= 0 or math.dist(a, p) / dt <= 55:
             return
         self.trail.append((a, p, self.elapsed))
         for item in self.items[:]:
@@ -74,6 +79,7 @@ class Fruit(Game):
                 continue
             self.combo = self.combo + 1 if self.elapsed - self.last_hit < .85 else 1
             self.last_hit = self.elapsed
+            self.cut_count += 1
             self.score += 10 * min(self.combo, 5)
             self.collect()
             self.sound("good")
@@ -86,26 +92,8 @@ class Fruit(Game):
             return
         previous = self.pointer
         super().update(dt)
-        if not self.relaxed:
-            self.cut(previous, self.pointer, dt)
-        elif self.pointer:
-            for item in self.items[:]:
-                key = id(item)
-                inside = math.dist(self.pointer, (item["x"], item["y"])) < item["r"] + 22
-                self.dwell[key] = self.dwell.get(key, 0) + dt if inside else 0
-                if self.dwell[key] >= .32:
-                    self.items.remove(item)
-                    self.dwell.pop(key, None)
-                    if item["bad"]:
-                        self.errors += 1
-                        self.combo = 0
-                        self.score = max(0, self.score-50)
-                    else:
-                        self.score += 10
-                        self.collect()
-                    self.sound("bad" if item["bad"] else "good")
-            self.dwell = {id(o): self.dwell.get(id(o), 0) for o in self.items}
-        self.trail = [part for part in self.trail if self.elapsed - part[2] < .12]
+        self.cut(previous, self.pointer, dt)
+        self.trail = [part for part in self.trail if self.elapsed - part[2] < .16]
         self.spawn -= dt
         if self.spawn <= 0:
             for _ in range(self.rng.choice((1, 1, 2, min(3, 1+self.level//4)))):
@@ -134,27 +122,42 @@ class Fruit(Game):
                 self.particles.remove(p)
 
     def draw(self, s):
-        s.blit(grid_background(40), (0, 0))
+        s.blit(grid_background(48), (0, 0))
         for item in self.items:
             x, y, r = int(item["x"]), int(item["y"]), item["r"]
             color = PINK if item["bad"] else item["color"]
-            pg.draw.circle(s, tuple(c//3 for c in color), (x, y), r+5)
+            pg.draw.circle(s, tuple(c//4 for c in color), (x, y+5), r+5)
             pg.draw.circle(s, color, (x, y), r)
+            pg.draw.circle(s, tuple(min(255, c+22) for c in color), (x, y), r, 2)
             if item["bad"]:
-                pg.draw.line(s, BG, (x-r//2, y-r//2), (x+r//2, y+r//2), 5)
-                pg.draw.line(s, BG, (x+r//2, y-r//2), (x-r//2, y+r//2), 5)
+                pg.draw.line(s, (24, 27, 21), (x-r//2, y-r//2), (x+r//2, y+r//2), 6)
+                pg.draw.line(s, (24, 27, 21), (x+r//2, y-r//2), (x-r//2, y+r//2), 6)
+                pg.draw.circle(s, (250, 229, 200), (x, y), max(3, r//9), 2)
             else:
-                pg.draw.circle(s, (236, 250, 255), (x-r//3, y-r//3), max(3, r//5))
-                pg.draw.ellipse(s, MINT, (x, y-r-9, 17, 8))
-        for a, b, _ in self.trail[-8:]:
-            pg.draw.line(s, MINT, a, b, 4)
-        self.trail = self.trail[-8:]
+                pg.draw.ellipse(s, (255, 246, 222), (x-r//2, y-r//2, max(5, r//3), max(8, r//2)))
+                pg.draw.ellipse(s, MINT, (x+2, y-r-8, 18, 9))
+                pg.draw.line(s, (39, 50, 34), (x+5, y-r+2), (x+12, y-r+7), 2)
+        live_trail = [(a, b, age) for a, b, age in self.trail if self.elapsed - age < .16]
+        for a, b, age in live_trail:
+            age_ratio = max(0.0, min(1.0, 1 - (self.elapsed - age)/.16))
+            width = max(2, int(13 * age_ratio))
+            pg.draw.line(s, (45, 70, 38), a, b, width + 8)
+            pg.draw.line(s, (135, 183, 70), a, b, width + 2)
+            pg.draw.line(s, (227, 247, 179), a, b, max(2, width // 3))
+        self.trail = [(a, b, age) for a, b, age in self.trail if self.elapsed - age < .16][-12:]
         for x, y, _, _, life, color in self.particles:
             pg.draw.circle(s, color, (int(x), int(y)), max(2, int(life*10)))
         if self.pointer:
             pos = tuple(map(int, self.pointer))
-            pg.draw.circle(s, (12, 16, 22), pos, 12, 4)
-            pg.draw.circle(s, (235, 239, 230), pos, 10, 2)
-            pg.draw.circle(s, (235, 239, 230), pos, 2)
-        self.hud(s, f"LV {self.level}/{self.total_levels}  {self.collected}/{self.goal}")
+            pg.draw.circle(s, (29, 42, 25), pos, 16, 5)
+            pg.draw.circle(s, (210, 237, 150), pos, 11, 3)
+            pg.draw.circle(s, (248, 255, 224), pos, 4)
+            pg.draw.line(s, (248, 255, 224), (pos[0]-19,pos[1]), (pos[0]-13,pos[1]), 2)
+            pg.draw.line(s, (248, 255, 224), (pos[0]+13,pos[1]), (pos[0]+19,pos[1]), 2)
+            pg.draw.line(s, (248, 255, 224), (pos[0],pos[1]-19), (pos[0],pos[1]-13), 2)
+            pg.draw.line(s, (248, 255, 224), (pos[0],pos[1]+13), (pos[0],pos[1]+19), 2)
+        self.hud(s, f"LEVEL {self.level}/{self.total_levels}   {self.collected}/{self.goal}")
+        if self.combo > 1:
+            label(s, f"COMBO x{self.combo}", (W//2-65, 12), 22, GOLD)
+        label(s, "POINT WITH YOUR INDEX FINGER  /  SWIPE THROUGH FRUIT", (18, H-26), 17, MUTED)
         self.finish_draw(s)

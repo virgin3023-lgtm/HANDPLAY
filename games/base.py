@@ -8,13 +8,13 @@ from vision.control_space import screen_point
 from vision.hand_position import palm_position
 
 W, H = 960, 540
-BG = (25, 29, 34)
-INK = (231, 235, 239)
-MUTED = (151, 161, 173)
-MINT = (139, 192, 169)
-BLUE = (130, 164, 202)
-PINK = (205, 120, 122)
-GOLD = (215, 176, 115)
+BG = (15, 20, 17)
+INK = (239, 242, 235)
+MUTED = (155, 167, 157)
+MINT = (165, 200, 90)
+BLUE = (117, 165, 177)
+PINK = (229, 104, 88)
+GOLD = (233, 183, 91)
 
 
 @lru_cache(maxsize=24)
@@ -36,9 +36,9 @@ def grid_background(step):
     surface = pg.Surface((W, H))
     surface.fill(BG)
     for x in range(0, W, step):
-        pg.draw.line(surface, (23, 35, 52), (x, 42), (x, H))
+        pg.draw.line(surface, (25, 34, 28), (x, 42), (x, H))
     for y in range(42, H, step):
-        pg.draw.line(surface, (23, 35, 52), (0, y), (W, y))
+        pg.draw.line(surface, (25, 34, 28), (0, y), (W, y))
     return surface
 
 
@@ -97,7 +97,7 @@ class Game:
         if self.pointer_hand is not None and hand.identity != self.pointer_hand:
             self.tracking_lost()
         # A smaller control area lets the player reach screen edges comfortably.
-        x, y = palm_position(hand)
+        x, y = self.control_position(hand)
         nx, ny = self.map_point(x, y)
         raw = (nx * W, ny * H)
         self.cursor.observe(raw, hand.identity, frame.timestamp)
@@ -105,6 +105,10 @@ class Game:
         self.pointer = self.cursor.position
         self.pointer_hand = hand.identity
         self.pointer_time = frame.timestamp
+
+    def control_position(self, hand):
+        """Position used for gameplay; subclasses can choose a specific landmark."""
+        return palm_position(hand)
 
     def tracking_lost(self):
         """Release game-specific interactions when the active hand disappears."""
@@ -124,7 +128,8 @@ class Game:
         surface.fill(BG)
 
     def hud(self, surface, extra=""):
-        pg.draw.rect(surface, (20, 29, 48), (0, 0, W, 42))
+        pg.draw.rect(surface, (23, 30, 25), (0, 0, W, 44))
+        pg.draw.line(surface, (45, 59, 45), (0, 43), (W, 43), 1)
         label(surface, f"SCORE  {self.score}", (18, 11), 24, MINT)
         label(surface, extra, (W - 220, 11), 22, MUTED)
 

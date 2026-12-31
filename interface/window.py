@@ -313,7 +313,7 @@ class Window(QMainWindow):
         mode.addItems(["Ладонь · удержание", "Жесты · движения и щипок"])
         mode.setCurrentIndex(1 if self.settings["control_mode"] == "gestures" else 0)
         c.addWidget(mode)
-        c.addWidget(label("В режиме жестов фрукт нужно пересечь движением, а ядро захватить щипком и отпустить раскрытием ладони.", "muted", True))
+        c.addWidget(label("В Fruit Slash укажи на цель кончиком указательного пальца и проведи пальцем сквозь фрукт. В Gravity Lab ладонь перемещает ядро, а щипок позволяет точно его захватить.", "muted", True))
         for key, title, low, high, value in (
             ("sensitivity", "Чувствительность", 50, 200, self.settings["sensitivity"]*100),
             ("smoothing", "Сглаживание", 0, 90, self.settings["smoothing"]*100),
@@ -499,7 +499,7 @@ class Window(QMainWindow):
             self.sessions.saved = True
         self.sessions.game.relaxed = bool(self.demo) or self.settings["control_mode"] == "palm"
         self.sessions.game.map_point = self.mapper.map
-        self.sessions.game.pointer_smoothing = self.settings["smoothing"]
+        self.sessions.game.pointer_smoothing = .16 if name == "FRUIT SLASH" else self.settings["smoothing"]
         self.engine.reset()
         page = QWidget()
         lay = column(page, 22, 12)
@@ -507,9 +507,12 @@ class Window(QMainWindow):
         lay.addWidget(label(name, "title"))
         self.fps_label = label("FPS · измерение", "eyebrow")
         lay.addWidget(self.fps_label)
-        instructions = ("Держите расслабленную ладонь в центре кадра. Захват выполняется удержанием."
-                        if self.sessions.game.relaxed else
-                        "Режим жестов · пересекайте фрукты движением. Для захвата ядра сделайте щипок, для отпускания раскройте ладонь.")
+        if name == "FRUIT SLASH":
+            instructions = "Укажи на фрукт кончиком указательного пальца и проведи пальцем сквозь него. Не задевай красные ловушки."
+        elif self.sessions.game.relaxed:
+            instructions = "Двигай ладонью, чтобы перемещать ядро. Задержи её рядом с ядром, чтобы захватить."
+        else:
+            instructions = "Двигай ладонью для наведения. Сделай щипок, чтобы захватить ядро, и раскрой ладонь, чтобы отпустить."
         lay.addWidget(label(instructions + " При потере кисти игра ставится на паузу.", "muted", True))
         self.canvas = Canvas()
         lay.addWidget(self.canvas, 1)
