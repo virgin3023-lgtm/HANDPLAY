@@ -15,8 +15,8 @@ class ShowcaseArt(QWidget):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.scale(self.width()/360, self.height()/180)
-        p.fillRect(QRectF(0,0,360,180), QColor("#111c29"))
-        p.setPen(pen("#1d2b3c"))
+        p.fillRect(QRectF(0,0,360,180), QColor("#e8eee8"))
+        p.setPen(pen("#d4dfd5"))
         for x in range(0,360,24):
             p.drawLine(x,0,x,180)
         for y in range(0,180,24):
