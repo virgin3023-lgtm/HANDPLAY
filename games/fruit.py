@@ -1,5 +1,6 @@
 import math
 import random
+from functools import lru_cache
 import pygame as pg
 
 from games.base import Game, W, H, BG, MINT, PINK, GOLD, BLUE, label, grid_background
@@ -10,6 +11,35 @@ def segment_hits(a, b, center, radius):
     length = dx * dx + dy * dy
     u = max(0, min(1, ((center[0]-a[0])*dx + (center[1]-a[1])*dy) / length)) if length else 0
     return (a[0] + u*dx - center[0])**2 + (a[1] + u*dy - center[1])**2 <= radius**2
+
+
+@lru_cache(maxsize=128)
+def fruit_sprite(color, radius, bad):
+    pad = 8
+    side = radius*2 + pad*2
+    sprite = pg.Surface((side, side), pg.SRCALPHA)
+    center = (radius+pad, radius+pad)
+    shade = tuple(channel//4 for channel in color)
+    pg.draw.circle(sprite, shade, (center[0], center[1]+4), radius+4)
+    pg.draw.circle(sprite, color, center, radius)
+    pg.draw.circle(sprite, tuple(min(255, c+22) for c in color), center, radius, 2)
+    if bad:
+        dark = (24, 27, 38)
+        pg.draw.line(sprite, dark, (center[0]-radius//2, center[1]-radius//2),
+                     (center[0]+radius//2, center[1]+radius//2), 6)
+        pg.draw.line(sprite, dark, (center[0]+radius//2, center[1]-radius//2),
+                     (center[0]-radius//2, center[1]+radius//2), 6)
+        pg.draw.circle(sprite, (250, 229, 220), center, max(3, radius//9), 2)
+    else:
+        pg.draw.ellipse(sprite, (255, 246, 232),
+                        (center[0]-radius//2, center[1]-radius//2,
+                         max(5, radius//3), max(8, radius//2)))
+        pg.draw.ellipse(sprite, (94, 215, 208),
+                        (center[0]+2, center[1]-radius-8, 18, 9))
+        pg.draw.line(sprite, (25, 40, 58),
+                     (center[0]+5, center[1]-radius+2),
+                     (center[0]+12, center[1]-radius+7), 2)
+    return sprite
 
 
 class Fruit(Game):
@@ -31,6 +61,7 @@ class Fruit(Game):
         self.total_levels = 12
         self.spawn_zones = []
         self.cut_count = 0
+        self.rings = []
 
     def control_position(self, hand):
         # Fruit Slash follows the index fingertip so the player slices with a point.
@@ -80,9 +111,10 @@ class Fruit(Game):
             self.combo = self.combo + 1 if self.elapsed - self.last_hit < .85 else 1
             self.last_hit = self.elapsed
             self.cut_count += 1
+            self.rings.append([item["x"], item["y"], 0.0, item["color"]])
             self.score += 10 * min(self.combo, 5)
             self.collect()
-            self.sound("good")
+            self.sound("combo" if self.combo >= 3 else "cut")
             for _ in range(12):
                 self.particles.append([item["x"], item["y"], self.rng.uniform(-180, 180),
                                        self.rng.uniform(-230, 30), .55, item["color"]])
@@ -120,23 +152,23 @@ class Fruit(Game):
             p[4] -= dt
             if p[4] <= 0:
                 self.particles.remove(p)
+        for ring in self.rings:
+            ring[2] += dt
+        self.rings = [ring for ring in self.rings if ring[2] < .28]
 
     def draw(self, s):
         s.blit(grid_background(48), (0, 0))
         for item in self.items:
             x, y, r = int(item["x"]), int(item["y"]), item["r"]
             color = PINK if item["bad"] else item["color"]
-            pg.draw.circle(s, tuple(c//4 for c in color), (x, y+5), r+5)
-            pg.draw.circle(s, color, (x, y), r)
-            pg.draw.circle(s, tuple(min(255, c+22) for c in color), (x, y), r, 2)
-            if item["bad"]:
-                pg.draw.line(s, (24, 27, 21), (x-r//2, y-r//2), (x+r//2, y+r//2), 6)
-                pg.draw.line(s, (24, 27, 21), (x+r//2, y-r//2), (x-r//2, y+r//2), 6)
-                pg.draw.circle(s, (250, 229, 200), (x, y), max(3, r//9), 2)
-            else:
-                pg.draw.ellipse(s, (255, 246, 222), (x-r//2, y-r//2, max(5, r//3), max(8, r//2)))
-                pg.draw.ellipse(s, MINT, (x+2, y-r-8, 18, 9))
-                pg.draw.line(s, (39, 50, 34), (x+5, y-r+2), (x+12, y-r+7), 2)
+            sprite = fruit_sprite(color, r, item["bad"])
+            s.blit(sprite, sprite.get_rect(center=(x, y)))
+        for x, y, age, color in self.rings:
+            progress = age / .28
+            radius = int(10 + 64*progress)
+            ring_color = tuple(int(c*(1-.65*progress)) for c in color)
+            pg.draw.circle(s, ring_color, (int(x), int(y)), radius,
+                           max(1, int(5*(1-progress))))
         live_trail = [(a, b, age) for a, b, age in self.trail if self.elapsed - age < .16]
         for a, b, age in live_trail:
             age_ratio = max(0.0, min(1.0, 1 - (self.elapsed - age)/.16))

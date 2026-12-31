@@ -442,7 +442,7 @@ class Window(QMainWindow):
         if frame.hands:
             self.last_hand = time.monotonic()
         self.preview.setPixmap(QPixmap.fromImage(image).scaled(
-            self.preview.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
+            self.preview.size(), Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.FastTransformation))
         if self.preview_dialog and self.preview_dialog.isVisible():
             self.large_preview.setPixmap(QPixmap.fromImage(image).scaled(
                 self.large_preview.size(), Qt.AspectRatioMode.KeepAspectRatio,
